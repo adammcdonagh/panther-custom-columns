@@ -1,0 +1,22 @@
+- name: environment
+  type: String
+  priority: C
+  label: Environment
+  help: Deployment environment this event originated from
+  width: 80
+  idx: true
+  default: ''
+  view:
+    priority: 25
+    default: true
+- name: Owner
+  type: String
+  priority: C
+  label: Owner
+  help: Team responsible for this event
+  width: 80
+  idx: true
+  default: ''
+  view:
+    priority: 35
+    default: true

@@ -1,0 +1,14 @@
+{
+  "name": "panther-custom-columns",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/panther-custom-columns,type=bind,consistency=cached",
+  "mounts": ["source=panther-core,target=/workspace/panther-core,type=volume"],
+  "postCreateCommand": "bash /workspace/panther-custom-columns/.devcontainer/post-create.sh"
+}

@@ -1,0 +1,23 @@
+- name: environment
+  alias: env
+  type: String
+  label: Environment
+  label_shrt: Env
+  width: 80
+  idx: true
+  default: ''
+  view:
+    priority: 25
+    default: true
+
+- name: usergroup
+  alias: ug
+  type: String
+  label: User Group
+  label_shrt: Team
+  width: 80
+  idx: true
+  default: ''
+  view:
+    priority: 35
+    default: false

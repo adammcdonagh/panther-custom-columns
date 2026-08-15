@@ -1,0 +1,13 @@
+- name: myfield
+  alias: mf
+  type: String
+  priority: C
+  label: My Field
+  label_shrt: MyF
+  width: 120
+  idx: true
+  default: ''
+  help: A test field
+  view:
+    priority: 10
+    default: true

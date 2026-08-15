@@ -1,0 +1,2 @@
+# Column with only the required field; everything else should use defaults.
+- name: bare

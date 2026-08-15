@@ -1,0 +1,83 @@
+#panther-columns-custom-admin.panther-columns-custom-admin
+  style
+    include:raw admin-section.css
+  details
+    summary Field reference
+    dl.field-reference
+      dt Name
+      dd MongoDB field name and rules DSL key (required)
+      dt Label
+      dd Full column header shown in the grid and column selector
+      dt Type
+      dd String | Number | Date | Boolean (default: String)
+      dt Priority
+      dd M (must) | S (should) | C (optional, default)
+      dt Width
+      dd Column width in pixels (default: 80)
+      dt Default
+      dd Tick to enable a value backfilled into existing documents on first startup
+      dt Index
+      dd Create a MongoDB index - recommended for fields used in filters
+      dt Unique
+      dd Create a unique MongoDB index
+      dt Visible
+      dd Show column by default in the event grid
+      dt Column Order
+      dd Position in the column selector list (lower number = higher up)
+      dt Help
+      dd Tooltip shown next to the column in the column selector
+  .column-editors
+  template.column-editor-template
+    section.column-editor
+      .column-editor-header
+        strong.column-editor-title
+        button.btn.btn-danger.btn-sm.remove-column(type='button') Remove
+      .field-grid.primary-fields
+        .field-control
+          label Name
+          input.form-control.input-sm(name='name' type='text')
+        .field-control
+          label Label
+          input.form-control.input-sm(name='label' type='text')
+        .field-control
+          label Type
+          select.form-control.input-sm(name='type')
+            option(value='String') String
+            option(value='Number') Number
+            option(value='Date') Date
+            option(value='Boolean') Boolean
+        .field-control
+          label Priority
+          select.form-control.input-sm(name='priority')
+            option(value='M') M
+            option(value='S') S
+            option(value='C') C
+        .field-control
+          label Width
+          input.form-control.input-sm(name='width' type='text')
+        .field-control
+          label Help
+          input.form-control.input-sm.column-help(name='help' type='text')
+      .field-grid.secondary-fields
+        .field-control
+          label Default
+          .default-wrap
+            input(name='default_present' type='checkbox')
+            input.form-control.input-sm(name='default' type='text')
+        .field-control
+          label Index
+          input(name='idx' type='checkbox')
+        .field-control
+          label Unique
+          input(name='uniq' type='checkbox')
+        .field-control
+          label Visible
+          input(name='view_default' type='checkbox')
+        .field-control
+          label Column Order
+          input.form-control.input-sm(name='view_priority' type='number')
+  button.btn.btn-primary.add-column(type='button') Add Column
+  button.btn.btn-success.save-columns(type='button') Save Columns
+  span.message
+  script
+    include:raw admin-section.js

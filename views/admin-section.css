@@ -1,0 +1,41 @@
+.panther-columns-custom-admin .column-editor { border-top: 1px solid #555; padding: 12px 0; }
+.panther-columns-custom-admin .column-editor:first-child { border-top: 0; padding-top: 0; }
+.panther-columns-custom-admin .column-editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.panther-columns-custom-admin .column-editor-header strong { font-size: 14px; }
+.panther-columns-custom-admin .field-grid { display: grid; gap: 10px 12px; }
+.panther-columns-custom-admin .primary-fields { grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr) minmax(100px, 0.7fr) minmax(60px, 0.35fr) minmax(75px, 0.5fr) minmax(220px, 1.4fr); }
+.panther-columns-custom-admin .secondary-fields { grid-template-columns: minmax(130px, 1fr) repeat(3, minmax(80px, 0.6fr)) minmax(120px, 0.8fr); }
+.panther-columns-custom-admin .secondary-fields .field-control { justify-self: start; }
+.panther-columns-custom-admin .field-control { min-width: 0; }
+.panther-columns-custom-admin .field-control label { display: block; margin-bottom: 4px; font-weight: bold; }
+.panther-columns-custom-admin input[type="text"],
+.panther-columns-custom-admin input[type="number"],
+.panther-columns-custom-admin select { min-width: 60px; width: 100%; }
+.panther-columns-custom-admin input[name="name"],
+.panther-columns-custom-admin input[name="label"],
+.panther-columns-custom-admin input[name="help"] { max-width: none; }
+.panther-columns-custom-admin input[name="width"],
+.panther-columns-custom-admin input[name="view_priority"] { max-width: 56px; }
+.panther-columns-custom-admin input[type="checkbox"] { width: 1.5rem; height: 1.5rem; margin: 0 auto; display: block; cursor: pointer; }
+.panther-columns-custom-admin .default-wrap { display: flex; gap: 4px; align-items: center; }
+.panther-columns-custom-admin .secondary-fields input[type="checkbox"] { margin: 0; }
+.panther-columns-custom-admin .default-wrap input[type="text"] { max-width: 80px; }
+.panther-columns-custom-admin .column-help { min-width: 200px; white-space: normal; }
+.panther-columns-custom-admin .message { margin-top: 8px; }
+.panther-columns-custom-admin details { margin-bottom: 10px; font-size: 12px; }
+.panther-columns-custom-admin details summary { cursor: pointer; color: #888; list-style: none; }
+.panther-columns-custom-admin details summary::-webkit-details-marker { display: none; }
+.panther-columns-custom-admin details summary::before { content: '\25B6'; display: inline-block; margin-right: 5px; }
+.panther-columns-custom-admin details[open] summary::before { content: '\25BC'; }
+.panther-columns-custom-admin .field-reference { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin-top: 6px; }
+.panther-columns-custom-admin .field-reference dt,
+.panther-columns-custom-admin .field-reference dd { margin: 0; }
+.panther-columns-custom-admin .field-reference dt { font-weight: bold; }
+@media (max-width: 1100px) {
+  .panther-columns-custom-admin .primary-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .panther-columns-custom-admin .secondary-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .panther-columns-custom-admin .primary-fields,
+  .panther-columns-custom-admin .secondary-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

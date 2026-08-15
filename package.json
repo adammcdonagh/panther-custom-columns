@@ -1,0 +1,46 @@
+{
+  "name": "panther-custom-columns",
+  "version": "1.0.0",
+  "description": "Config-driven custom event columns for Panther",
+  "type": "commonjs",
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "rimraf lib && tsc",
+    "compile": "tsc",
+    "unit": "npm run compile && mocha test/**/*_spec.ts",
+    "test": "npm run unit"
+  },
+  "files": [
+    "lib/*.js",
+    "views/*"
+  ],
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "dependencies": {
+    "js-yaml": "3.14.2",
+    "prettier": "^3.9.6"
+  },
+  "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^5.2.2",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.0.0",
+    "mocha": "^11.0.0",
+    "rimraf": "^3.0.2",
+    "tsx": "^4.19.0",
+    "typescript": "5.7.3"
+  },
+  "peerDependencies": {
+    "oa-event-console": "*",
+    "oa-event-server": "*"
+  },
+  "peerDependenciesMeta": {
+    "oa-event-console": {
+      "optional": true
+    },
+    "oa-event-server": {
+      "optional": true
+    }
+  },
+  "license": "MIT"
+}
