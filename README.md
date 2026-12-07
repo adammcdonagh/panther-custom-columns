@@ -1,173 +1,181 @@
 # panther-custom-columns
 
-Config-driven custom event columns for Panther Core. No additional custom columns are added by default. See the included custom_columns.yml.example file.
+This plugin adds config-driven event columns to Panther's server schema and
+console grid. It also provides an admin-only editor for the column configuration.
+No columns are added unless they are listed in the configuration file.
 
-The package exposes `configure({ configFile })`, which returns a Panther plugin object with generic lifecycle hooks:
+## Requirements
 
-- `applyServer(context, cb)`: registers and migrates alert columns through the server extension APIs supplied in `context.alerts`.
-- `applyConsole(context)`: extends console grid fields through the console extension API supplied in `context.Field`, then registers a Custom Columns admin UI and admin-only socket routes.
+Use a Panther Core checkout with the generic plugin hooks **and** the column
+extension APIs: `alerts.addColumnDefinitions`,
+`alerts.migrateColumnDefinitions`, and `Field.extend`. The reduced PR1 worktree
+requires the additional column-support changes; generic plugin hooks alone are
+not sufficient. The server must also propagate plugin columns on event updates.
 
-The core packages only load configured plugins and call these hooks. The column-specific mapping from YAML to server/console field definitions lives in this package.
+See Panther Core's `README.plugins.md` and `README.build.md` for the plugin
+contract and the base application build. Plugins run with the service's
+permissions: install only code you trust.
 
-# Installation
+## Column configuration
 
-See `PLUGIN_EXETNSIONS.md` in the Panther Core repo for instructions on how to install plugins.
+Create a YAML array in a file accessible to both services. The repository
+contains an example at `configs/custom_columns.yml.example`; an empty list is
+written as `[]`. For example:
 
-Example config:
-
-### oa-event-server - server.ini
-
-```ini
-plugins = [{"package":"panther-custom-columns","config":"/configs/custom-columns.yml"}]
+```yaml
+- name: environment
+  type: String
+  priority: C
+  label: Environment
+  help: Deployment environment this event originated from
+  width: 80
+  idx: true
+  default: ''
+  view:
+    priority: 25
+    default: true
 ```
 
-### oa-event-console - config.yml
+Supported fields include:
+
+- `name`: unique column name, distinct from existing Panther columns.
+- `type`: `String`, `Number`, `Boolean`, or `Date`.
+- `priority`: `M` (mandatory), `S` (should have), or `C` (optional).
+- `label`, `label_shrt`, `alias`, `help`, `width`, and `min`: display and
+  field metadata.
+- `idx` or `uniq`: request an index or unique index.
+- `default`: value used for new documents and to backfill existing documents
+  that do not have the field.
+- `view.default`: include the field in the default grid.
+- `view.priority`: view metadata; the default grid currently appends plugin
+  columns in configuration order.
+
+The HTTP monitor currently accepts string values for additional event fields.
+Use an ingestion path and values compatible with the column's type.
+
+## Install the packaged plugin
+
+Each pull request merged into `main` creates a [GitHub release](https://github.com/adammcdonagh/panther-custom-columns/releases)
+with a prebuilt npm tarball. Choose a release and install its tarball in the
+Panther Core workspaces that use the plugin. For example, from the Panther
+Core repository root, replace `<merge-commit-sha>` with the full SHA in the
+release tag:
+
+```sh
+PLUGIN_URL='https://github.com/adammcdonagh/panther-custom-columns/releases/download/build-<merge-commit-sha>/panther-custom-columns-1.0.0.tgz'
+npm install --workspace=oa-event-console --save-exact --ignore-scripts "$PLUGIN_URL"
+npm install --workspace=oa-event-server --save-exact --ignore-scripts "$PLUGIN_URL"
+npm ci --ignore-scripts
+```
+
+Use the asset filename shown in the chosen release if the package version has
+changed. Commit the service manifests and root `package-lock.json` in your
+deployment's source tree. The release tag pins the build to its merge commit.
+The tarball includes compiled code and admin views; no plugin build is needed
+when installing it.
+
+### Build from source
+
+With Node.js 24 and npm, from a checkout of the desired plugin commit:
+
+```sh
+npm ci
+npm run build
+npm pack
+```
+
+The resulting tarball contains `lib/index.js` and the admin views. Build it
+again after changing plugin code. `lib/` is not tracked in Git, and this
+package does not build it during installation. A Git checkout alone therefore
+is not an installable runtime package. In particular, Panther's Docker builder
+uses `npm ci --ignore-scripts`; do not rely on it to compile this plugin.
+
+## Configure both services
+
+Install the packaged plugin and its dependencies where both services can resolve
+`panther-custom-columns`. Declare the same column file in each service:
+
+Console `config.yml`:
 
 ```yaml
 plugins:
   - package: panther-custom-columns
-    config: ../../configs/custom-columns.yml
+    config: /etc/panther/custom-columns.yml
 ```
 
-After changing `/configs/custom-columns.yml`, restart the event server and the console.
+Server `server.ini`, before any INI section such as `[db]`:
 
-# Usage
+```ini
+plugins = [{"package":"panther-custom-columns","config":"/etc/panther/custom-columns.yml"}]
+```
 
-When the plugin is loaded by the event console, the Admin page includes a **Custom Columns** section.
+Use the actual absolute path for your deployment. Relative plugin config paths
+are resolved from each service's working directory, not from its config file.
+Both services must read the same definitions. The console process also needs
+write access to the file if the admin editor is used.
 
-The UI reads the configured YAML file, lets an administrator add/edit/remove column definitions, and writes the YAML file back through the plugin socket route.
+At server startup, the plugin registers columns, creates requested indexes,
+and backfills missing defaults. Migration errors prevent startup. The admin
+editor saves the YAML file; restart **both** services to apply changes. Removing
+a definition does not remove existing MongoDB fields or indexes.
 
-A restart of both the event server and the console is required to apply the changes.
+### Docker
 
-## Column definition
+Install the release tarball in the service workspaces as described above, then
+build the images from the Panther Core repository root with
+`npm run build:docker`. The build includes the plugin and its runtime dependencies.
+Panther does not install plugins at container startup:
+`PANTHER_PLUGIN_INSTALL` is not supported.
 
-Column definitions are stored in YAML format. The following fields are supported:
-
-- `name`: the column name, which must be unique across all columns
-- `type`: the column type, which must be one of `String`, `Number`, `Boolean`, `Date`, or `Object`
-- `priority`: the column priority, which must be one of `M` (must), `S` (should), or `C` (could or optional)
-- `label`: the column label
-- `help`: the column help text
-- `width`: the column width, when displayed in the UI
-- `idx`: whether the column is indexed (true|false)
-- `default`: the default value for the column
-- `view`: a map of view-specific configuration
-  - `priority`: the view-specific priority, this determines the order in which the column is displayed
-  - `default`: whether the column is displayed by default in the view
-
-# Development
-
-You will need to build the package after each commit, and restart Panther.
-
-Running via Docker:
-You do not need to overmount Panther Core's built-in config files anymore.
-
-This repo includes Docker-oriented config files:
-
-- `configs/docker-config.yml`
-- `configs/docker-server.ini`
-
-Mount the plugin repo into both services so the package and its config files are available inside the containers:
+The stock Docker entrypoints read `/app/config.yml` and
+`/app/etc/server.ini`; `OA_CONSOLE_CONFIG_FILE` and `OA_SERVER_CONFIG_FILE`
+do not override them in this PR. Use deployment-specific copies of Panther's
+`packages/oa-event-console/docker/config.yml` and
+`packages/oa-event-server/etc/server.ini.dist`, add the declarations above,
+and mount the copies and the shared column file into the containers. For
+example, merge this into a deployment-specific Compose file:
 
 ```yaml
 services:
   event-console:
     volumes:
-      - ../panther-custom-columns:/plugins/panther-custom-columns
-
+      - ./deploy/console-config.yml:/app/config.yml:ro
+      - ./deploy/custom-columns.yml:/etc/panther/custom-columns.yml
   event-server:
     volumes:
-      - ../panther-custom-columns:/plugins/panther-custom-columns
+      - ./deploy/server.ini:/app/etc/server.ini:ro
+      - ./deploy/custom-columns.yml:/etc/panther/custom-columns.yml:ro
 ```
 
-Then set the runtime install target and config-file overrides.
+The file must be writable by the console container's `app` user (UID 1001
+by default) for admin saves. Adjust ownership and permissions for your deployment. The
+stock development Compose file and its published ports are intended for
+development, not an unsecured public deployment.
 
-You can put these in `.env` if you want both services to share them:
+### Running from source
 
-```bash
-PANTHER_PLUGIN_INSTALL=["file:/plugins/panther-custom-columns"] # This tells Panther to install the plugin at startup
-OA_CONSOLE_CONFIG_FILE=/plugins/panther-custom-columns/configs/docker-console-config.yml
-OA_SERVER_CONFIG_FILE=/plugins/panther-custom-columns/configs/docker-server.ini
+Build Panther and this plugin as described above. For sibling checkouts, Node
+can resolve the built plugin without adding it to Panther's dependencies:
+
+```sh
+export NODE_PATH=/absolute/path/to/parent-of-panther-custom-columns
 ```
 
-```bash
-cd panther-core
-docker compose -f build/docker-compose.yml build builder runtime
-docker compose -f build/docker-compose.yml build server console monitors
-docker compose -f docker-compose-development.yml up -d
+Prepare console and server config files from Panther's own local configuration
+files and add the declarations above, pointing at the same absolute YAML path.
+Start the services from their Panther package directories, using the supported
+config options:
+
+```sh
+# From packages/oa-event-server:
+npm start -- --configfile /absolute/path/to/server.ini
+
+# From packages/oa-event-console, in a separate terminal with NODE_PATH set:
+OA_CONFIG_FILE=/absolute/path/to/console-config.yml npm start
 ```
 
-
-Running locally:
-
-You can run Panther from source without editing tracked files in `panther-core`.
-
-This repo now includes local config examples:
-
-- `configs/local-server.ini`
-- `configs/local-config.yml`
-
-They are intended to be used with environment-variable overrides added in Panther Core:
-
-- `OA_SERVER_CONFIG_FILE`
-- `OA_CONFIG_FILE` - For the event console
-
-## Local prerequisites
-
-- MongoDB reachable at `127.0.0.1:27017`
-- the plugin built so `lib/index.js` exists
-- the event console built so `dist.js` and frontend assets exist
-
-If you do not have MongoDB running locally, reusing the Docker MongoDB container is sufficient:
-
-```bash
-cd panther-core
-docker compose -f docker-compose-development.yml up -d mongodb
-```
-
-## Local startup
-
-Build the plugin:
-
-```bash
-cd panther-custom-columns
-npm run build
-```
-
-Build the event console once:
-
-```bash
-cd ../panther-core/packages/oa-event-console
-npm run build
-```
-
-Set `NODE_PATH` to the parent directory that contains both sibling repos, so Panther can resolve `panther-custom-columns` without installing it into `panther-core`:
-
-```bash
-cd /path/to/panther-core
-export NODE_PATH="$(pwd)/.."
-```
-
-Start the event server from its package directory:
-
-```bash
-cd packages/oa-event-server
-OA_SERVER_CONFIG_FILE=../../../panther-custom-columns/configs/local-server.ini npm start
-```
-
-Start the event console in a second terminal:
-
-```bash
-cd /path/to/panther-core/packages/oa-event-console
-OA_CONSOLE_CONFIG_FILE=../../../panther-custom-columns/configs/local-console-config.yml npm start
-```
-
-Then open `http://localhost:3001`.
-
-## Notes
-
-- The local config files in this repo point Panther at `../../../panther-custom-columns/configs/custom_columns.yml`, which works when you start each service from its own package directory as shown above.
-- The event console local config points at the local server on `localhost:4002` and MongoDB on `127.0.0.1:27017`.
-- The tested local startup path does not require editing `panther-core/packages/oa-event-server/etc/server.ini` or `panther-core/packages/oa-event-console/config.yml`.
-- After changing plugin code, rebuild this package and restart Panther.
-
+MongoDB must be available to both services. Follow Panther's local setup
+instructions for its database, built assets, and initial user. Once running,
+open the console and check **Admin → Custom Columns** and the event grid.
+An HTTP event containing `environment` can be submitted using the API-key
+instructions in Panther's `README.build.md`.

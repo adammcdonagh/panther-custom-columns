@@ -30,17 +30,5 @@
     "tsx": "^4.19.0",
     "typescript": "5.7.3"
   },
-  "peerDependencies": {
-    "oa-event-console": "*",
-    "oa-event-server": "*"
-  },
-  "peerDependenciesMeta": {
-    "oa-event-console": {
-      "optional": true
-    },
-    "oa-event-server": {
-      "optional": true
-    }
-  },
   "license": "MIT"
 }
