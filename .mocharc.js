@@ -1,3 +1,3 @@
 module.exports = {
-  require: ['tsx/cjs', 'chai'],
+  require: ['tsx/cjs'],
 };

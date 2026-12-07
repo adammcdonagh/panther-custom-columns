@@ -69,10 +69,10 @@
       return;
     }
 
-    socket.on('panther-columns-custom::updated', function () {
+    socket.on('panther-custom-columns::updated', function () {
       setMessage('Custom column config was updated. Restart Panther services to apply it.', 'text-warning');
     });
-    socket.emit('panther-columns-custom::read', {}, function (error, response) {
+    socket.emit('panther-custom-columns::read', {}, function (error, response) {
       if (error) return setMessage(String(error), 'text-danger');
       render(response.columns || []);
     });
@@ -88,7 +88,7 @@
     root.querySelector('.save-columns').addEventListener('click', function () {
       var columns = Array.prototype.slice.call(editors.querySelectorAll('.column-editor')).map(rowValue);
       setMessage('Saving...', 'text-info');
-      socket.emit('panther-columns-custom::save', { columns: columns }, function (error, response) {
+      socket.emit('panther-custom-columns::save', { columns: columns }, function (error, response) {
         if (error) return setMessage(String(error), 'text-danger');
         render(response.columns || []);
         setMessage('Saved. Restart the event server and console to apply these columns.', 'text-success');

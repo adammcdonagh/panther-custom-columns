@@ -301,14 +301,14 @@ describe('configure()', function () {
       });
 
       const adminSocket = { request: { user: { group: 'admin' } } };
-      const readResult = routes['panther-columns-custom::read'](adminSocket);
+      const readResult = routes['panther-custom-columns::read'](adminSocket);
       assert.strictEqual(readResult.columns[0].name, 'myfield');
 
       assert.throws(function () {
-        routes['panther-columns-custom::save']({ request: { user: { group: 'user' } } }, { columns: [] });
+        routes['panther-custom-columns::save']({ request: { user: { group: 'user' } } }, { columns: [] });
       }, /Admin access required/);
 
-      const saveResult = routes['panther-columns-custom::save'](adminSocket, {
+      const saveResult = routes['panther-custom-columns::save'](adminSocket, {
         columns: [
           {
             name: 'ticket_id',
@@ -327,7 +327,14 @@ describe('configure()', function () {
 
       assert.strictEqual(saveResult.restartRequired, true);
       assert.strictEqual(saveResult.columns[0].name, 'ticket_id');
-      assert.deepStrictEqual(emitted, ['panther-columns-custom::updated']);
+      assert.deepStrictEqual(emitted, ['panther-custom-columns::updated']);
+
+      const clientScript = fs.readFileSync(path.join(__dirname, '../views/admin-section.js'), 'utf8');
+      const clientRequests = Array.from(clientScript.matchAll(/socket\.emit\('([^']+)'/g), match => match[1]);
+      assert.strictEqual(clientRequests.length, 2);
+      clientRequests.forEach(name => assert.strictEqual(typeof routes[name], 'function'));
+      const clientListeners = Array.from(clientScript.matchAll(/socket\.on\('([^']+)'/g), match => match[1]);
+      assert.ok(clientListeners.includes(emitted[0]));
 
       const written = yaml.load(fs.readFileSync(configFile, 'utf8')) as any[];
       assert.strictEqual(written[0].name, 'ticket_id');
